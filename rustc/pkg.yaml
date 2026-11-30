@@ -11,13 +11,17 @@ dependencies:
   # cross-compile to aarch64.)
   - image: "{{ .TOOLS_IMAGE }}"
   - image: "{{ .LLVM_IMAGE }}"
-  # Source-built Rust/Cargo 1.98.1, retaining the StageX-derived bootstrap chain.
-  - stage: rustc-bootstrap
+  # Previous (N-1) source-built Rust/Cargo release, retaining the StageX-derived
+  # bootstrap chain.
+  - image: "{{ .BOOTSTRAP_RUST_IMAGE }}"
     platform: linux/amd64
     to: /bootstrap
-  # Keep the seed's LLVM 22 runtime away from the LLVM 23 build/output libs.
+  # Keep the seed's LLVM runtime away from the build/output LLVM libs.
   - image: "{{ .BOOTSTRAP_LLVM_IMAGE }}"
     to: /runtime/llvm
+  # Keep the seed's OpenSSL runtime away from the build/output OpenSSL libs.
+  - image: "{{ .BOOTSTRAP_TOOLS_IMAGE }}"
+    to: /runtime/tools
   # arm64 cross inputs (used only when the target platform is arm64; the build
   # itself always runs on amd64 via buildPlatform). aarch64 musl sysroot for
   # cross-linking, and the aarch64 LLVM to link the arm64-host rustc against
@@ -49,6 +53,8 @@ steps:
         # Retain every shared library from the seed's LLVM image, resolving via
         # the seed's $ORIGIN/../lib rpath, never via the output's /usr/lib.
         cp -a /runtime/llvm/usr/lib/*.so* /bootstrap/usr/lib/
+        # Same for the libssl/libcrypto the seed cargo was linked against.
+        cp -a /runtime/tools/usr/lib/libssl.so.* /runtime/tools/usr/lib/libcrypto.so.* /bootstrap/usr/lib/
         /bootstrap/usr/bin/rustc -vV
         /bootstrap/usr/bin/cargo --version
         llvm-config --version
@@ -57,6 +63,8 @@ steps:
         install -m0755 /pkg/aarch64-clang /usr/bin/aarch64-clang
         install -m0755 /pkg/aarch64-clang++ /usr/bin/aarch64-clang++
         install -m0755 /pkg/aarch64-llvm-config /usr/bin/aarch64-llvm-config
+        # Build platform llvm-config, routing aarch64 build scripts to the shim above.
+        install -m0755 /pkg/host-llvm-config /usr/bin/host-llvm-config
 
         sh /pkg/gen-bootstrap-toml.sh > rust/bootstrap.toml
         cat rust/bootstrap.toml
@@ -86,6 +94,10 @@ steps:
         # x.py install builds then installs, so a single invocation covers both.
         DESTDIR=/rootfs python3 x.py install --stage 2
     test:
+      - |
+        # rust-src is needed for -Zbuild-std (e.g. libpathrs in siderolabs/pkgs).
+        test -f /rootfs/usr/lib/rustlib/src/rust/library/Cargo.lock
+        test -f /rootfs/usr/lib/rustlib/src/rust/library/std/Cargo.toml
       - |
         # Verify the produced rustc targets the requested arch via the ELF header
         # (e_machine at offset 18: 0x3e=x86-64, 0xb7=aarch64). The arm64 rustc is

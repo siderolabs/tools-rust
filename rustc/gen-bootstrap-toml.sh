@@ -24,7 +24,7 @@ local-rebuild = false
 docs = false
 vendor = true
 extended = true
-tools = ["cargo"]
+tools = ["cargo", "rust-src"]
 
 [install]
 prefix = "/usr"
@@ -43,10 +43,12 @@ EOF
 # triple (and the host/target for a native amd64 build). Point it at the amd64
 # tools LLVM so x.py never falls back to building LLVM from source (which would
 # need ninja). Without this block a cross build fails with "Couldn't find ninja".
+# host-llvm-config passes through to /usr/bin/llvm-config, except for aarch64
+# rustc_llvm build scripts (see the comment in host-llvm-config).
 cat <<EOF
 
 [target.x86_64-unknown-linux-musl]
-llvm-config = "/usr/bin/llvm-config"
+llvm-config = "/usr/bin/host-llvm-config"
 cc = "clang"
 cxx = "clang++"
 ar = "llvm-ar"

@@ -1,0 +1,20 @@
+#!/bin/sh
+# Build platform (x86_64) llvm-config wrapper.
+#
+# Since Rust 1.100, bootstrap always hands the *build* platform's llvm-config to
+# rustc_llvm's build script (rustc_llvm_env() in
+# src/bootstrap/src/core/build_steps/compile.rs), even when that build script is
+# compiling rustc_llvm for a different host. For the cross-built aarch64 rustc
+# this means `--ldflags` yields -L/usr/lib, and the aarch64 rustc_driver link
+# picks up the amd64 libLLVM/libstdc++/libc from there.
+#
+# Cargo sets CARGO_CFG_TARGET_ARCH for build scripts, so when we're called on
+# behalf of an aarch64 build script, defer to the aarch64 shim (as Rust <= 1.99
+# did by passing the target's llvm-config). Everything else gets the native one.
+set -eu
+
+if [ "${CARGO_CFG_TARGET_ARCH:-}" = "aarch64" ]; then
+	exec /usr/bin/aarch64-llvm-config "$@"
+fi
+
+exec /usr/bin/llvm-config "$@"

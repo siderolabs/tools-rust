@@ -5,22 +5,16 @@
 format: v1alpha2
 
 vars:
-  TOOLCHAIN_IMAGE: ghcr.io/siderolabs/toolchain:v1.15.0-alpha.0-12-g0f41276
-  TOOLS_IMAGE: ghcr.io/siderolabs/tools:v1.15.0-alpha.0-16-g54f72f9
-  LLVM_IMAGE: ghcr.io/siderolabs/llvm:v1.15.0-alpha.0-16-g54f72f9
-  BOOTSTRAP_RUST_IMAGE: ghcr.io/siderolabs/rustc:v1.15.0-alpha.0-1-g95a2514
-  BOOTSTRAP_LLVM_IMAGE: ghcr.io/siderolabs/llvm:v1.15.0-alpha.0-12-g32e115c
-  BOOTSTRAP_TOOLS_IMAGE: ghcr.io/siderolabs/tools:v1.15.0-alpha.0-12-g32e115c
+  TOOLCHAIN_IMAGE: ghcr.io/siderolabs/toolchain:v1.15.0-alpha.0-13-g9c41dd7
+  TOOLS_IMAGE: ghcr.io/siderolabs/tools:v1.15.0-alpha.0-20-g8bb1115
+  LLVM_IMAGE: ghcr.io/siderolabs/llvm:v1.15.0-alpha.0-20-g8bb1115
+  BOOTSTRAP_RUST_IMAGE: ghcr.io/siderolabs/rustc:v1.15.0-alpha.0-5-g5263a0f
+  BOOTSTRAP_LLVM_IMAGE: ghcr.io/siderolabs/llvm:v1.15.0-alpha.0-16-g54f72f9
+  BOOTSTRAP_TOOLS_IMAGE: ghcr.io/siderolabs/tools:v1.15.0-alpha.0-16-g54f72f9
 
   # renovate: datasource=github-tags depName=rust-lang/rust
-  rust_version: 1.99.1
-  rust_sha256: db56bbc64db491ceda6b78a2811a6d121c639338906fd944f720289cbd02245c
-  rust_sha512: 4c7755ba6c414a41d59d7bad8990b12eda9c36a40b4f0d056322d7da2a233f1f4abdf37118aa4113cedefb66c30502ea790a3a6cb6ab485e14de2febeb203a24
-
-  # Intermediate source build required by Rust 1.99's N-1 bootstrap check.
-  # The bootstrap image retains the StageX source bootstrap chain at 95a2514.
-  bootstrap_rust_version: 1.98.1
-  bootstrap_rust_sha256: dc9f8b917b32444d6c7ac43cc1b409013d3a9a633338bb60c14cdae1d15ee65a
-  bootstrap_rust_sha512: 854306cafab560a99f617244b885dd43f02830019ce19d567478fbc94241612a70cb208629604fc16d7f307f02213729105ca17a42ff64eb72bfbcdce2f53e75
+  rust_version: 1.100.1
+  rust_sha256: 67a6e519b177b5f62cb3685a200527fc0fc685df40a33ca2017f14bafd6bf710
+  rust_sha512: 5b397ea0745a51da07780fe6fbbad4a655e830f8f87ce72b2dc9ea195a724c68bd9e7facac94a6da6e0f26c5962addee4cfa6bc1497892a8674a90f3cdb54176
 labels:
   org.opencontainers.image.source: https://github.com/siderolabs/tools-rust
