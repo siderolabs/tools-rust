@@ -5,9 +5,9 @@
 format: v1alpha2
 
 vars:
-  TOOLCHAIN_IMAGE: ghcr.io/siderolabs/toolchain:v1.15.0-alpha.0-13-g9c41dd7
-  TOOLS_IMAGE: ghcr.io/siderolabs/tools:v1.15.0-alpha.0-20-g8bb1115
-  LLVM_IMAGE: ghcr.io/siderolabs/llvm:v1.15.0-alpha.0-20-g8bb1115
+  TOOLCHAIN_IMAGE: ghcr.io/siderolabs/toolchain:v1.15.0
+  TOOLS_IMAGE: ghcr.io/siderolabs/tools:v1.15.0
+  LLVM_IMAGE: ghcr.io/siderolabs/llvm:v1.15.0
   BOOTSTRAP_RUST_IMAGE: ghcr.io/siderolabs/rustc:v1.15.0-alpha.0-5-g5263a0f
   BOOTSTRAP_LLVM_IMAGE: ghcr.io/siderolabs/llvm:v1.15.0-alpha.0-16-g54f72f9
   BOOTSTRAP_TOOLS_IMAGE: ghcr.io/siderolabs/tools:v1.15.0-alpha.0-16-g54f72f9
