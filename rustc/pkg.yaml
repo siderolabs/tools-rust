@@ -99,15 +99,24 @@ steps:
         test -f /rootfs/usr/lib/rustlib/src/rust/library/Cargo.lock
         test -f /rootfs/usr/lib/rustlib/src/rust/library/std/Cargo.toml
       - |
-        # Verify the produced rustc targets the requested arch via the ELF header
+        # x.py install may skip a tool with only a log line, so fail hard if
+        # clippy/rustfmt didn't land.
+        for bin in clippy-driver cargo-clippy rustfmt cargo-fmt; do
+          test -x /rootfs/usr/bin/$bin
+        done
+      - |
+        # Verify the produced binaries target the requested arch via the ELF header
         # (e_machine at offset 18: 0x3e=x86-64, 0xb7=aarch64). The arm64 rustc is
         # cross-built and can't run on the amd64 worker, so only exec it natively.
         python3 - <<PY
         import sys
         want = b'\xb7\x00' if "$ARCH" == "aarch64" else b'\x3e\x00'
-        data = open('/rootfs/usr/bin/rustc', 'rb').read(20)
-        print('rustc e_machine', data[18:20].hex(), 'arch', "$ARCH")
-        sys.exit(0 if data[18:20] == want else 1)
+        ok = True
+        for name in ('rustc', 'cargo', 'clippy-driver', 'cargo-clippy', 'rustfmt', 'cargo-fmt'):
+            data = open('/rootfs/usr/bin/' + name, 'rb').read(20)
+            print(name, 'e_machine', data[18:20].hex(), 'arch', "$ARCH")
+            ok = ok and data[18:20] == want
+        sys.exit(0 if ok else 1)
         PY
         if [ "${ARCH}" != "aarch64" ]; then
           /rootfs/usr/bin/rustc -vV
@@ -115,6 +124,9 @@ steps:
           printf 'fn main() { println!("llvm23 smoke ok"); }\n' > /tmp/smoke.rs
           /rootfs/usr/bin/rustc -C linker=clang /tmp/smoke.rs -o /tmp/smoke
           /tmp/smoke
+
+          PATH=/rootfs/usr/bin:$PATH cargo clippy -h
+          PATH=/rootfs/usr/bin:$PATH cargo fmt -h
         fi
 finalize:
   - from: /rootfs

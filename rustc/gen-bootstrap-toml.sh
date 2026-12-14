@@ -24,7 +24,7 @@ local-rebuild = false
 docs = false
 vendor = true
 extended = true
-tools = ["cargo", "rust-src"]
+tools = ["cargo", "rust-src", "clippy", "rustfmt"]
 
 [install]
 prefix = "/usr"

@@ -1,6 +1,21 @@
 #!/bin/sh
 # Cross C compiler wrapper: drive the multi-target clang (X86;AArch64) to emit
 # and link aarch64 against the aarch64 musl sysroot, using lld.
+#
+# For rustc_private tools (clippy, rustfmt) bootstrap adds
+# -Clink-arg=-L<llvm libdir> to RUSTFLAGS, taking the libdir from the build
+# platform's llvm-config, i.e. -L/usr/lib (amd64). That path is searched before
+# the sysroot, so aarch64 links (e.g. the target-side copies of their proc
+# macros) would pick up the amd64 libc/libgcc_s. Point it at the aarch64 LLVM
+# libdir instead, which is what the flag is meant to reference.
+for arg do
+	shift
+	case "$arg" in
+		-L/usr/lib) arg=-L/sysroots/aarch64-llvm/usr/lib ;;
+	esac
+	set -- "$@" "$arg"
+done
+
 exec clang \
 	--target=aarch64-unknown-linux-musl \
 	--sysroot=/sysroots/aarch64 \
