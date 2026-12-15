@@ -66,6 +66,18 @@ steps:
         # Build platform llvm-config, routing aarch64 build scripts to the shim above.
         install -m0755 /pkg/host-llvm-config /usr/bin/host-llvm-config
 
+        if [ "${ARCH}" = "aarch64" ]; then
+          # The arm64 toolchain's libc.so is an absolute symlink to
+          # /usr/lib/ld-musl-aarch64.so.1, which doesn't exist on this amd64
+          # build root. With the dangling symlink, lld's -lc silently falls back
+          # to libc.a, so every Rust-linked aarch64 binary embeds a second,
+          # static musl whose startup code resets the thread pointer and drops
+          # the static TLS of NEEDED libs (rustc crashes in librustc_driver).
+          # Point it at the loader inside the sysroot instead.
+          ln -sf ld-musl-aarch64.so.1 /sysroots/aarch64/usr/lib/libc.so
+          test -e /sysroots/aarch64/usr/lib/libc.so
+        fi
+
         sh /pkg/gen-bootstrap-toml.sh > rust/bootstrap.toml
         cat rust/bootstrap.toml
     install:
@@ -109,6 +121,13 @@ steps:
         print('rustc e_machine', data[18:20].hex(), 'arch', "$ARCH")
         sys.exit(0 if data[18:20] == want else 1)
         PY
+      - |
+        # Rust-linked binaries must use the shared musl (NEEDED libc.so), never
+        # embed libc.a: a dynamic executable with a static libc breaks TLS.
+        for f in /rootfs/usr/bin/rustc /rootfs/usr/bin/cargo /rootfs/usr/lib/librustc_driver-*.so; do
+          llvm-readelf -d "$f" | grep -q 'NEEDED.*\[libc\.so\]' || { echo "$f: not linked against libc.so"; exit 1; }
+        done
+      - |
         if [ "${ARCH}" != "aarch64" ]; then
           /rootfs/usr/bin/rustc -vV
           /rootfs/usr/bin/cargo --version
