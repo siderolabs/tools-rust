@@ -1,4 +1,4 @@
-# syntax = ghcr.io/siderolabs/bldr:v0.6.5
+# syntax = ghcr.io/siderolabs/bldr:v0.6.6
 
 # Sync bldr image with Makefile
 
@@ -13,7 +13,7 @@ vars:
   BOOTSTRAP_TOOLS_IMAGE: ghcr.io/siderolabs/tools:v1.15.0-alpha.0-16-g54f72f9
 
   # renovate: datasource=github-tags depName=rust-lang/rust
-  rust_version: 1.100.1
+  rust_version: 1.101.0
   rust_sha256: 67a6e519b177b5f62cb3685a200527fc0fc685df40a33ca2017f14bafd6bf710
   rust_sha512: 5b397ea0745a51da07780fe6fbbad4a655e830f8f87ce72b2dc9ea195a724c68bd9e7facac94a6da6e0f26c5962addee4cfa6bc1497892a8674a90f3cdb54176
 labels:
